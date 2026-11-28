@@ -1,0 +1,17 @@
+---
+import { faqs } from "../data/faq";
+---
+<section id="faq" class="section section-alt">
+  <div class="container narrow">
+    <h2>Questions</h2>
+    <p class="section-sub">Something else? Ask in the notes on your order.</p>
+    <div class="faq">
+      {faqs.map((f) => (
+        <details>
+          <summary>{f.q}</summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>

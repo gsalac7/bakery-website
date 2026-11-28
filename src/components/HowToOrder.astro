@@ -1,0 +1,39 @@
+---
+import { site } from "../data/site";
+const { ordering, payments, pickupArea } = site;
+---
+<section id="how-to-order" class="section section-alt">
+  <div class="container">
+    <h2>How to Order</h2>
+    <p class="section-sub">We bake to order each weekend, so please order ahead.</p>
+    <ol class="steps">
+      <li class="step">
+        <span class="step-num">1</span>
+        <h3>Order by {ordering.cutoff}</h3>
+        <p>Use the <a href="#order">order form</a> below to choose your items and a pickup time.</p>
+      </li>
+      <li class="step">
+        <span class="step-num">2</span>
+        <h3>We confirm &amp; you pay</h3>
+        <p>We'll email you to confirm. Pay with:</p>
+        <ul class="pay-list">
+          {payments.map((p) => (
+            <li>
+              <strong>{p.name}</strong>{" "}
+              {p.url ? <a href={p.url} target="_blank" rel="noopener">{p.detail}</a> : <span>{p.detail}</span>}
+            </li>
+          ))}
+        </ul>
+      </li>
+      <li class="step">
+        <span class="step-num">3</span>
+        <h3>Pick up in {pickupArea}</h3>
+        <ul class="pay-list">
+          {ordering.pickupWindows.map((w) => <li>{w}</li>)}
+        </ul>
+        <p class="muted">The pickup address is sent with your confirmation.</p>
+        {ordering.delivery && <p>{ordering.delivery}</p>}
+      </li>
+    </ol>
+  </div>
+</section>

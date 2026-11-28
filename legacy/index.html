@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crumb & Co. Bakery</title>
+  <meta name="description" content="Fresh bread, pastries, and custom cakes baked daily." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a href="#" class="logo">Crumb <span>&amp;</span> Co.</a>
+      <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+      <nav class="nav-links">
+        <a href="#menu">Menu</a>
+        <a href="#about">About</a>
+        <a href="#hours">Hours</a>
+        <a href="#contact" class="btn btn-small">Order Ahead</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-inner">
+        <p class="eyebrow">Baked fresh every morning</p>
+        <h1>Bread, pastries &amp; cakes made by hand.</h1>
+        <p class="lead">Small-batch sourdough, flaky croissants, and custom cakes for every occasion.</p>
+        <div class="hero-actions">
+          <a href="#menu" class="btn">See the Menu</a>
+          <a href="#contact" class="btn btn-outline">Custom Cake Order</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Menu -->
+    <section id="menu" class="section">
+      <div class="container">
+        <h2>Today's Favorites</h2>
+        <p class="section-sub">A peek at what's coming out of the oven.</p>
+        <div class="menu-grid" id="menu-grid">
+          <!-- Filled by js/main.js from the menuItems array -->
+        </div>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section id="about" class="section section-alt">
+      <div class="container about">
+        <div class="about-img" aria-hidden="true">🥖</div>
+        <div>
+          <h2>Our Story</h2>
+          <p>Placeholder: tell the bakery's story here. Who started it, what makes the baking special, local ingredients, family recipes, etc.</p>
+          <p>Everything is made from scratch, every day, right here in the shop.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hours & Location -->
+    <section id="hours" class="section">
+      <div class="container hours">
+        <div>
+          <h2>Hours</h2>
+          <ul class="hours-list">
+            <li><span>Tue – Fri</span><span>7:00am – 3:00pm</span></li>
+            <li><span>Sat – Sun</span><span>8:00am – 2:00pm</span></li>
+            <li><span>Monday</span><span>Closed</span></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Find Us</h2>
+          <p>123 Main Street<br />Your Town, ST 00000</p>
+          <p><a href="tel:+10000000000">(000) 000-0000</a></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact / Order -->
+    <section id="contact" class="section section-alt">
+      <div class="container narrow">
+        <h2>Order Ahead or Ask About Custom Cakes</h2>
+        <form class="contact-form" id="contact-form">
+          <label>Name <input type="text" name="name" required /></label>
+          <label>Email <input type="email" name="email" required /></label>
+          <label>Message <textarea name="message" rows="4" required></textarea></label>
+          <button type="submit" class="btn">Send</button>
+          <p class="form-note" id="form-note" hidden>Thanks! (Form isn't wired to a backend yet.)</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; <span id="year"></span> Crumb &amp; Co. Bakery</p>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+---
+import { site } from "../data/site";
+import { galleryImages } from "../data/gallery";
+const [first, ...rest] = site.name.split(" & ");
+---
+<header class="site-header">
+  <div class="container nav">
+    <a href="/" class="logo">{first}{rest.length > 0 && <> <span>&amp;</span> {rest.join(" & ")}</>}</a>
+    <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+    <nav class="nav-links">
+      <a href="#menu">Menu</a>
+      <a href="#how-to-order">How to Order</a>
+      {galleryImages.length > 0 && <a href="#photos">Photos</a>}
+      <a href="#faq">FAQ</a>
+      <a href="#order" class="btn btn-small">Order Now</a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggle = document.querySelector(".nav-toggle")!;
+  const links = document.querySelector(".nav-links")!;
+  toggle.addEventListener("click", () => {
+    const open = links.classList.toggle("open");
+    toggle.setAttribute("aria-expanded", String(open));
+  });
+  links.querySelectorAll("a").forEach((a) =>
+    a.addEventListener("click", () => {
+      links.classList.remove("open");
+      toggle.setAttribute("aria-expanded", "false");
+    })
+  );
+</script>

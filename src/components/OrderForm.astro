@@ -1,0 +1,147 @@
+---
+import { site } from "../data/site";
+import { menuItems, money } from "../data/menu";
+const priced = menuItems.filter((i) => i.options.length > 0);
+const inquire = menuItems.filter((i) => i.options.length === 0);
+---
+<section id="order" class="section">
+  <div class="container narrow">
+    <h2>Place an Order</h2>
+    <p class="section-sub">Orders close {site.ordering.cutoff}. We'll email you to confirm. Nothing is charged until then.</p>
+
+    <form class="contact-form" id="order-form" data-formspree={site.formspreeId} novalidate>
+      <fieldset class="order-items">
+        <legend>What would you like?</legend>
+        {priced.map((item) => (
+          <div class:list={["order-group", { soldout: item.status === "soldout" }]}>
+            <p class="order-group-name">
+              {item.emoji} {item.name}
+              {item.status === "soldout" && <span class="muted"> · Sold out</span>}
+              {item.flavors && item.flavors.length > 0 && (
+                <span class="muted"> · {item.flavors.join(" / ")} (pick in notes, or we'll mix)</span>
+              )}
+            </p>
+            {item.options.map((o) => (
+              <div class="order-row">
+                <span class="order-name">{o.label}</span>
+                <span class="order-price">{money(o.price)}</span>
+                <input
+                  type="number" min="0" max="50" value="0" inputmode="numeric"
+                  name={`qty_${item.id}_${o.id}`} aria-label={`Quantity: ${item.name}, ${o.label}`}
+                  data-name={`${item.name} (${o.label})`} data-price={o.price}
+                  disabled={item.status === "soldout"}
+                />
+              </div>
+            ))}
+          </div>
+        ))}
+        {inquire.map((item) => (
+          <label class="order-row order-check">
+            <span class="order-name">{item.emoji} {item.name}</span>
+            <span class="order-price">Inquire</span>
+            <input type="checkbox" name={`want_${item.id}`} data-name={item.name} />
+          </label>
+        ))}
+        <p class="order-total">Estimated total: <strong id="order-total">$0.00</strong></p>
+      </fieldset>
+
+      <label>Pickup time
+        <select name="pickup" required>
+          <option value="">Choose a pickup window…</option>
+          {site.ordering.pickupWindows.map((w) => <option>{w}</option>)}
+        </select>
+      </label>
+      <label>Payment method
+        <select name="payment" required>
+          <option value="">How will you pay?</option>
+          {site.payments.map((p) => <option>{p.name}</option>)}
+        </select>
+      </label>
+      <label>Name <input type="text" name="name" autocomplete="name" required /></label>
+      <label>Email <input type="email" name="email" autocomplete="email" required /></label>
+      <label>Phone <span class="muted">(optional, for pickup day)</span> <input type="tel" name="phone" autocomplete="tel" /></label>
+      <label>Notes or allergies
+        <textarea name="notes" rows="4" placeholder="e.g. Nut-free please, or a party order for Saturday"></textarea>
+      </label>
+
+      <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <input type="hidden" name="order_summary" />
+
+      <button type="submit" class="btn">Send Order</button>
+      <p class="form-msg" id="form-msg" role="status" hidden></p>
+    </form>
+  </div>
+</section>
+
+<script>
+  const form = document.getElementById("order-form") as HTMLFormElement;
+  const totalEl = document.getElementById("order-total")!;
+  const msg = document.getElementById("form-msg")!;
+  const btn = form.querySelector<HTMLButtonElement>("button[type=submit]")!;
+  const qtyInputs = [...form.querySelectorAll<HTMLInputElement>("input[type=number][data-price]")];
+  const checks = [...form.querySelectorAll<HTMLInputElement>("input[type=checkbox][data-name]")];
+
+  const qty = (i: HTMLInputElement) => Math.max(0, Math.floor(Number(i.value) || 0));
+
+  function summarize() {
+    let total = 0;
+    const lines: string[] = [];
+    for (const i of qtyInputs) {
+      const q = qty(i);
+      if (i.disabled || q === 0) continue;
+      const line = q * Number(i.dataset.price);
+      total += line;
+      lines.push(`${q} × ${i.dataset.name} ($${line.toFixed(2)})`);
+    }
+    for (const c of checks) if (c.checked) lines.push(`${c.dataset.name}: inquiry (see notes)`);
+    return { total, lines };
+  }
+
+  function show(text: string, kind: "ok" | "error") {
+    msg.textContent = text;
+    msg.className = `form-msg form-msg-${kind}`;
+    msg.hidden = false;
+  }
+
+  form.addEventListener("input", () => {
+    totalEl.textContent = `$${summarize().total.toFixed(2)}`;
+  });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const { total, lines } = summarize();
+
+    if (lines.length === 0) return show("Please add at least one item to your order.", "error");
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return show("Please fill in the required fields.", "error");
+    }
+
+    (form.elements.namedItem("order_summary") as HTMLInputElement).value =
+      `${lines.join("\n")}\nEstimated total: $${total.toFixed(2)}`;
+
+    const id = form.dataset.formspree;
+    if (!id) {
+      return show("The order form isn't connected yet. Add your Formspree ID in src/data/site.ts.", "error");
+    }
+
+    btn.disabled = true;
+    btn.textContent = "Sending…";
+    try {
+      const res = await fetch(`https://formspree.io/f/${id}`, {
+        method: "POST",
+        body: new FormData(form),
+        headers: { Accept: "application/json" },
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      form.reset();
+      totalEl.textContent = "$0.00";
+      show("Thanks! Your order was sent. We'll email you soon to confirm.", "ok");
+    } catch {
+      show("Sorry, something went wrong sending your order. Please try again.", "error");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Send Order";
+    }
+  });
+</script>

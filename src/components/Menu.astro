@@ -1,0 +1,36 @@
+---
+import { menuItems, allergenLabels, money } from "../data/menu";
+---
+<section id="menu" class="section">
+  <div class="container">
+    <h2>This Weekend's Menu</h2>
+    <p class="section-sub">Baked in small batches. When it's gone, it's gone.</p>
+    <div class="menu-grid">
+      {menuItems.map((item) => (
+        <article class:list={["menu-card", { soldout: item.status === "soldout" }]}>
+          {item.status === "limited" && <span class="badge badge-limited">Only a few left</span>}
+          {item.status === "soldout" && <span class="badge badge-soldout">Sold out</span>}
+          <div class="menu-emoji" aria-hidden="true">{item.emoji}</div>
+          <h3>{item.name}</h3>
+          <p>{item.desc}</p>
+          {item.flavors && item.flavors.length > 0 && (
+            <p class="flavors"><strong>This weekend:</strong> {item.flavors.join(", ")}</p>
+          )}
+          {item.options.length > 0 ? (
+            <ul class="price-list">
+              {item.options.map((o) => <li><span>{o.label}</span><span>{money(o.price)}</span></li>)}
+            </ul>
+          ) : (
+            <span class="menu-price">Inquire</span>
+          )}
+          {item.allergens.length > 0 && (
+            <ul class="tags" aria-label="Contains">
+              <li class="tags-label">Contains:</li>
+              {item.allergens.map((a) => <li class="tag">{allergenLabels[a]}</li>)}
+            </ul>
+          )}
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

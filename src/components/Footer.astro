@@ -1,0 +1,16 @@
+---
+import { site } from "../data/site";
+const socials = Object.entries(site.social).filter(([, url]) => url);
+const label = (k: string) => k.charAt(0).toUpperCase() + k.slice(1);
+---
+<footer class="site-footer">
+  <div class="container">
+    {socials.length > 0 && (
+      <p class="socials">
+        {socials.map(([k, url]) => <a href={url} target="_blank" rel="noopener">{label(k)}</a>)}
+      </p>
+    )}
+    <p class="notice">{site.homeKitchenNotice}</p>
+    <p>&copy; {new Date().getFullYear()} {site.name} · Weekend pickup in {site.pickupArea}</p>
+  </div>
+</footer>
